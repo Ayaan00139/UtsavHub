@@ -8,15 +8,13 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
-        editorial: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
-        cinzel: ['"Cinzel"', 'serif'],
-        heading: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
-        display: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        heading: ['"Playfair Display"', 'Georgia', 'serif'],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       colors: {
-        // Brightened, vibrant botanical green palette:
         palette: {
           sageLight: '#B8D5C4',    // Fresh Celadon Sage (accents & borders)
           sageMid: '#5E9E74',      // Bright Laurel Green (primary CTAs in dark mode, active highlights)

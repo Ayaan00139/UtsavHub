@@ -52,8 +52,9 @@
 }
 
 .font-heading,
-.font-serif-luxury {
-  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+.font-serif-luxury,
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
 /* Bright botanical card styles */
