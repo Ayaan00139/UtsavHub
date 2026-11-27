@@ -1,0 +1,11 @@
+{
+  "name": "project-mern",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix FrontEnd run dev",
+    "frontend": "npm --prefix FrontEnd run dev",
+    "backend": "npm --prefix BackEnd run dev",
+    "build": "npm --prefix FrontEnd run build"
+  }
+}

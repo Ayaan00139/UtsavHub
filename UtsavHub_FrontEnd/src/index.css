@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Light mode: Clean soft alabaster (#F4F7F5) with crisp text (#111614) */
+  html:not(.dark),
+  html:not(.dark) body,
+  html:not(.dark) #root,
+  body:not(.dark) {
+    background-color: #F4F7F5;
+    color: #111614;
+  }
+
+  /* Dark mode: Neutral Obsidian Noir (#111312) with crisp off-white text (#E2E8E4) */
+  html.dark,
+  html.dark body,
+  html.dark #root,
+  body.dark {
+    background-color: #111312;
+    color: #E2E8E4;
+  }
+
+  /* Custom scrollbar matching bright sage & laurel green */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #B8D5C4;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #5E9E74;
+  }
+}
+
+.font-heading,
+.font-serif-luxury {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Bright botanical card styles */
+.glass-card-light {
+  background: #FFFFFF;
+  border: 1px solid #D2DED6;
+  box-shadow: 0 10px 30px -10px rgba(42, 103, 86, 0.08);
+}
+
+.glass-card-dark {
+  background: #181C1A;
+  border: 1px solid #28332E;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.7);
+}
+
+.input-light {
+  background: #FFFFFF;
+  border: 1px solid #D2DED6;
+  color: #111614;
+}
+.input-light:focus {
+  border-color: #2A6756;
+  box-shadow: 0 0 0 3px rgba(42, 103, 86, 0.15);
+}
+
+.input-dark {
+  background: #181C1A;
+  border: 1px solid #28332E;
+  color: #E2E8E4;
+}
+.input-dark:focus {
+  border-color: #5E9E74;
+  box-shadow: 0 0 0 3px rgba(94, 158, 116, 0.2);
+}
+
+@keyframes scanBeam {
+  0% {
+    top: 2%;
+    opacity: 0.85;
+  }
+  50% {
+    top: 96%;
+    opacity: 1;
+  }
+  100% {
+    top: 2%;
+    opacity: 0.85;
+  }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 2.2s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes indeterminateBar {
+  0% {
+    left: -35%;
+    width: 35%;
+  }
+  50% {
+    left: 25%;
+    width: 60%;
+  }
+  100% {
+    left: 100%;
+    width: 35%;
+  }
+}
+
+.animate-indeterminate {
+  animation: indeterminateBar 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

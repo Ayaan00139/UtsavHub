@@ -1,0 +1,52 @@
+var express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
+var fileuploader = require("express-fileupload");
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
+var { doMongooseConnection } = require("./config/mongooseConnect.js");
+var vendorRouter = require("./routers/RouterVendor.js");
+var customerRouter = require("./routers/RouterCustomer.js");
+var searchRouter = require("./routers/RouterSearch.js");
+var favRouter = require("./routers/RouterFav.js");
+var userRouter=require("./routers/RouterUser");
+var ratingRouter = require("./routers/RouterRating.js");
+
+let server = express();
+server.set('trust proxy', 1);
+
+// Middlewares
+server.use(cors({ origin: true, credentials: true }));
+server.use(helmet());
+server.use(cookieParser());
+server.use(fileuploader({
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
+  abortOnLimit: true
+}));
+server.use(express.json());
+server.use(express.urlencoded({ extended: true }));
+
+// Serve local upload files statically
+server.use("/uploads", express.static("uploads"));
+
+// Connect to MongoDB (MongoDB Compass / Atlas)
+doMongooseConnection();
+
+
+server.use("/vendor", vendorRouter);
+server.use("/customer", customerRouter);
+server.use("/search", searchRouter);
+server.use("/fav", favRouter);
+server.use("/user",userRouter);
+server.use("/rating", ratingRouter);
+
+let PORT = process.env.PORT || 2010;
+server.listen(PORT, function () {
+  console.log(`====================================================`);
+  console.log(`🚀 UtsavHub Backend Server Running on Port ${PORT}`);
+  console.log(`📡 Client URL: ${process.env.CLIENT_URL}`);
+  console.log(`🔒 Security: Helmet & FileUpload limits active (5MB)`);
+  console.log(`====================================================`);
+});
