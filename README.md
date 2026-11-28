@@ -6,7 +6,7 @@ By removing middlemen and agency broker fees, UtsavHub establishes direct collab
 
 ---
 
-## 🌟 Key Architecture & Capabilities
+## Key Architecture & Capabilities
 
 - **AI-Assisted Credential Verification**: Integrates Google Gemini 1.5 Flash multimodal vision OCR to inspect and authenticate government identity cards (Aadhaar) with strict zero-hallucination validation schema.
 - **Privacy-First Data Protection**: Raw 12-digit Aadhaar numbers are never stored in plaintext; sensitive identifiers are hashed via cryptographic SHA-256 before database insertion.
@@ -18,7 +18,7 @@ By removing middlemen and agency broker fees, UtsavHub establishes direct collab
 
 ---
 
-## 📁 Project Directory Structure
+## Project Directory Structure
 
 ```
 UtsavHub/
@@ -93,7 +93,7 @@ UtsavHub/
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer | Technologies |
 | :--- | :--- |
@@ -106,7 +106,7 @@ UtsavHub/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Prerequisites
 - Node.js (v18 or higher)
@@ -159,7 +159,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
-## 🔒 Security Best Practices Implemented
+## Security Best Practices Implemented
 
 1. **Zero Plaintext Sensitive Storage**: Aadhaar numbers are converted to SHA-256 hashes upon upload, making it mathematically impossible to recover raw identity numbers from database breaches.
 2. **Mitigated Token Hijacking**: Access tokens never enter `localStorage` or `sessionStorage` (preventing XSS theft). Refresh tokens are restricted to server-readable `HttpOnly` cookies.
