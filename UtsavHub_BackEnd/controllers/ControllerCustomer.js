@@ -93,7 +93,7 @@ async function doSignup(req, resp) {
     const citizenDob = req.body.citizenDob;
     const citizenGender = req.body.citizenGender;
     const citizenAddress = req.body.citizenAddress || "";
-    const citizenCity = req.body.citizenCity || "";
+    const citizenCity = req.body.citizenCity || "".title();
     const citizenContact = req.body.citizenContact || "";
 
     if (!citizenMail) {
@@ -212,7 +212,7 @@ async function doUpdate(req, resp) {
     const citizenDob = req.body?.citizenDob;
     const citizenGender = req.body?.citizenGender;
     const citizenAddress = req.body?.citizenAddress;
-    const citizenCity = req.body?.citizenCity;
+    const citizenCity = req.body?.citizenCity.title()
     const citizenContact = req.body?.citizenContact;
 
     if (!citizenMail) {

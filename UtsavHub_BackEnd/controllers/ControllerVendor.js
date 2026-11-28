@@ -78,7 +78,7 @@ async function doSignup(req, resp) {
   let vendorBusiness = req.body.vendorBusiness
   let vendorArea = req.body.vendorArea
   let vendorAddress = req.body.vendorAddress
-  let vendorCity = req.body.vendorCity
+  let vendorCity = req.body.vendorCity.title()
   let vendorEstd = req.body.vendorEstd
   let vendorCategory = req.body.vendorCategory
   if (typeof req.body.vendorCategory === 'string') {
@@ -156,7 +156,7 @@ async function doUpdate(req, resp) {
   let vendorBusiness = req.body.vendorBusiness
   let vendorArea = req.body.vendorArea
   let vendorAddress = req.body.vendorAddress
-  let vendorCity = req.body.vendorCity
+  let vendorCity = req.body.vendorCity.title()
   let vendorEstd = req.body.vendorEstd
   let vendorCategory = req.body.vendorCategory
   if (typeof req.body.vendorCategory === 'string') {
