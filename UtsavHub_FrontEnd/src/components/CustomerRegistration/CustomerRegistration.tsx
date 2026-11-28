@@ -285,7 +285,7 @@ const formatDobForInput = (dob?: string): string => {
 };
 
 const initialCitizenData: CitizenFormData = {
-  citizenMail: '',
+  citizenMail: localStorage.getItem('user_email') || "" ,
   citizenAcardno: '',
   citizenName: '',
   citizenDob: '',
