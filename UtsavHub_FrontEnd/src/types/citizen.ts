@@ -4,7 +4,7 @@
  */
 
 export interface CitizenFormData {
-  citizenMail: string;
+  citizenMail?: string;
   citizenAcardno: string;      // 12-digit Aadhaar number (or masked display XXXX-XXXX-1234)
   citizenName: string;         // Full Name extracted or entered
   citizenDob: string;          // Date of Birth (YYYY-MM-DD or DD/MM/YYYY)

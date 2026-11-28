@@ -285,7 +285,7 @@ const formatDobForInput = (dob?: string): string => {
 };
 
 const initialCitizenData: CitizenFormData = {
-  citizenMail: localStorage.getItem('user_email') || "" ,
+  citizenMail: '',
   citizenAcardno: '',
   citizenName: '',
   citizenDob: '',
@@ -405,7 +405,7 @@ export const CustomerRegistration: React.FC<CustomerRegistrationProps> = ({
   const validateAll = (): boolean => {
     const newErrors: CitizenFormErrors = {};
     (Object.keys(formData) as (keyof CitizenFormData)[]).forEach(key => {
-      const err = validateField(key, formData[key]);
+      const err = validateField(key, formData[key] ?? '');
       if (err) newErrors[key] = err;
     });
     setErrors(newErrors);
@@ -613,9 +613,13 @@ export const CustomerRegistration: React.FC<CustomerRegistrationProps> = ({
     }
   };
 
-  // Reset Form
+  // Reset Form (preserves the customer's email)
   const handleResetForm = () => {
-    setFormData(initialCitizenData);
+    const activeEmail = location.state?.email || localStorage.getItem('user_email') || formData.citizenMail || '';
+    setFormData({
+      ...initialCitizenData,
+      citizenMail: activeEmail,
+    });
     setErrors({});
     setFrontPreview(null);
     setBackPreview(null);
@@ -668,7 +672,7 @@ export const CustomerRegistration: React.FC<CustomerRegistrationProps> = ({
   const hasValidationErrors = Object.values(errors).some(msg => Boolean(msg));
 
   const isFormValid = Boolean(
-    formData.citizenMail.trim() &&
+    formData.citizenMail?.trim() &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.citizenMail.trim()) &&
     formData.citizenName.trim().length >= 3 &&
     formData.citizenDob.trim() &&
