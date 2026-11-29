@@ -414,7 +414,6 @@ async function genOtp(req, resp) {
 
     const key = `otp:${trimmedEmail}`;
     const data = JSON.stringify({ otp: String(otp), verified: false });
-    data.verified = false
     await redis.set(key, data, {EX:900}); // ttl is 900 means 15 mins
 
     console.log(`[User/OTP] OTP generated and saved in server memory for: ${trimmedEmail} otp: ${otp}`);
