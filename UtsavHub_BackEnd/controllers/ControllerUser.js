@@ -6,9 +6,8 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer")
+const redis = require("../config/redis");
 
-// Stores active OTPs in server memory (No database needed)
-const otpStore = new Map();
 
 const getClientBaseUrl = () => {
   return process.env.CLIENT_URL || 'http://localhost:3000';
@@ -322,7 +321,7 @@ async function doLogin(req, resp) {
 async function doResetPassword(req, resp) {
   try {
     const emailid = req.body.emailid || req.body.email;
-    const newPassword = req.body.newPassword 
+    const newPassword = req.body.newPassword
 
     if (!emailid || !emailid.trim()) {
       return resp.json({
@@ -353,14 +352,12 @@ async function doResetPassword(req, resp) {
       });
     }
 
-    const record = otpStore.get(trimmedEmail);
+    const key = `otp:${trimmedEmail}`;
+    const data = await redis.get(key);
+    const record = data ? JSON.parse(data) : null;
 
     if (!record || !record.verified) {
-      console.log(`[User/PasswordReset] Rejected: OTP not verified for: ${trimmedEmail}`);
-      return resp.status(403).json({
-        status: false,
-        msg: "OTP Not Verified"
-      });
+      return resp.status(403).json({ status: false, msg: "OTP Not Verified" });
     }
 
     // Hash the new password using bcrypt
@@ -369,7 +366,7 @@ async function doResetPassword(req, resp) {
     await user.save();
 
     // Clean up used OTP from memory
-    otpStore.delete(trimmedEmail);
+    await redis.del(key);
 
     console.log(`[User/PasswordReset] Password successfully updated in MongoDB for: ${user.emailid}`);
     return resp.json({
@@ -415,13 +412,12 @@ async function genOtp(req, resp) {
     // Generate a secure 6-digit numeric OTP (e.g. 582914)
     const otp = crypto.randomInt(100000, 1000000).toString();
 
-    otpStore.set(trimmedEmail, {
-      otp: otp,
-      expiresAt: Date.now() + 10 * 60 * 1000,
-      verified: false
-    });
+    const key = `otp:${trimmedEmail}`;
+    const data = JSON.stringify({ otp: String(otp), verified: false });
+    data.verified = false
+    await redis.set(key, data, "EX", 900); // ttl is 900 means 15 mins
 
-    console.log(`[User/OTP] OTP generated and saved in server memory for: ${trimmedEmail}`);
+    console.log(`[User/OTP] OTP generated and saved in server memory for: ${trimmedEmail} otp: ${otp}`);
 
     let transporter = nodemailer.createTransport({
       service: "gmail",
@@ -511,7 +507,7 @@ async function genOtp(req, resp) {
   `
     };
 
-    await transporter.sendMail(mailOption);
+    transporter.sendMail(mailOption);
     console.log(`[ControllerUser] OTP email sent successfully to: ${email}`);
 
     return resp.json({
@@ -632,21 +628,21 @@ async function verifyOtp(req, resp) {
       return resp.json({ status: false, msg: "Email and OTP are required." });
     }
 
-    const record = otpStore.get(email);
-    if (!record || Date.now() > record.expiresAt) {
-      console.log(`[User/OTP] Failed: OTP expired or not found for: ${email}`);
+    const key = `otp:${email}`;
+    const data = await redis.get(key);
+    if (!data) {
       return resp.json({ status: false, msg: "OTP expired or not found. Please generate a new one." });
     }
 
+    const record = JSON.parse(data);
     if (record.otp !== otp) {
-      console.log(`[User/OTP] Failed: Incorrect OTP entered for: ${email}`);
-      return resp.json({
-        status: false,
-        msg: "Invalid OTP. Please check and try again."
-      });
+      return resp.json({ status: false, msg: "Invalid OTP. Please check and try again." });
     }
 
+    // KEEPTTL updates the time to set whatever is left on the timer, without it the key would never expire
     record.verified = true;
+    await redis.set(key, JSON.stringify(record), "KEEPTTL");
+
     console.log(`[User/OTP] OTP successfully verified for: ${email}`);
 
     return resp.json({
