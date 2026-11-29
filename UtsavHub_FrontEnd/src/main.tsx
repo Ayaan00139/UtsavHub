@@ -1,106 +1,82 @@
-import axios from 'axios'
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import App from './App.tsx'
-import { tokenStore } from './components/tokenStore.ts'
-import { API_BASE_URL } from './config/api.ts'
-import './index.css'
+import axios from 'axios';
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App.tsx';
+import { tokenStore } from './components/tokenStore.ts';
+import { API_BASE_URL } from './config/api.ts';
+import './index.css';
 
-// Include cookies (e.g. refreshToken) with requests
+// send cookies (request token) with every axios request
 axios.defaults.withCredentials = true;
 
-// Automatically attach Bearer access token to all outgoing requests if present
+
+function setAuthHeader(config: any, token: string) {
+  if (config.headers && typeof config.headers.set === 'function') {
+    config.headers.set('Authorization', `Bearer ${token}`);
+  } else {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+}
+
+// sets token to every axios req
 axios.interceptors.request.use((config) => {
   const token = tokenStore.getToken();
   if (token) {
-    if (config.headers && typeof config.headers.set === 'function') {
-      config.headers.set('Authorization', `Bearer ${token}`);
-    } else {
-      config.headers = config.headers || {};
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    setAuthHeader(config, token);
   }
   return config;
 });
 
-// Solution 2: Response interceptor with concurrency queue
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (token: string) => void;
-  reject: (error: any) => void;
-}> = [];
+let access: string | undefined | null | any
 
-const processQueue = (error: any, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else if (token) {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
+// Gets the access token
 
+async function getNewToken() {
+  if (!access) {
+    access = (async () => {
+      try {
+        console.log('new token generating');
+        const res = await axios.post(`${API_BASE_URL}/user/genToken`);
+        const newToken = res.data?.accessToken;
+
+        if (newToken) {
+          tokenStore.saveToken(newToken);
+        }
+        return newToken;
+      } catch (err) {
+        tokenStore.clearToken();
+        throw err;
+      } finally {
+        access = null; // Clear it when done so future refreshes can run
+      }
+    })();
+  }
+  return await access;
+}
+
+// this code take any axios req and if there is a token error retires it after generating a new token?
 axios.interceptors.response.use(
-  (response) => response,
+(response) => response, // If successful, just return it
   async (error) => {
     const originalRequest = error.config;
 
-    // Check if error is 401, not already retried, and not an auth route
-    if (
-      error.response?.status === 401 &&
-      originalRequest &&
-      !originalRequest._retry &&
-      !originalRequest.url?.includes('/user/genToken') &&
-      !originalRequest.url?.includes('/user/login') &&
-      !originalRequest.url?.includes('/user/signup')
-    ) {
-      if (isRefreshing) {
-        // If already refreshing, wait for the new token in queue
-        return new Promise<string>((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            if (originalRequest.headers && typeof originalRequest.headers.set === 'function') {
-              originalRequest.headers.set('Authorization', `Bearer ${token}`);
-            } else {
-              originalRequest.headers = originalRequest.headers || {};
-              originalRequest.headers.Authorization = `Bearer ${token}`;
-            }
-            return axios(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
+    const isAuthRoute =
+      originalRequest?.url?.includes('/user/genToken') ||
+      originalRequest?.url?.includes('/user/login') ||
+      originalRequest?.url?.includes('/user/signup');
 
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthRoute) {
       originalRequest._retry = true;
-      isRefreshing = true;
 
-      try {
-        console.log("new token generating");
-        const res = await axios.post(`${API_BASE_URL}/user/genToken`);
-        const newToken = res.data?.accessToken;
-        if (newToken) {
-          tokenStore.saveToken(newToken);
-          processQueue(null, newToken);
-          if (originalRequest.headers && typeof originalRequest.headers.set === 'function') {
-            originalRequest.headers.set('Authorization', `Bearer ${newToken}`);
-          } else {
-            originalRequest.headers = originalRequest.headers || {};
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          }
-          return axios(originalRequest);
-        }
-      } catch (refreshErr) {
-        processQueue(refreshErr, null);
-        tokenStore.clearToken();
-        return Promise.reject(refreshErr);
-      } finally {
-        isRefreshing = false;
+      const newToken = await getNewToken();
+      if (newToken) {
+        setAuthHeader(originalRequest, newToken);
+        return axios(originalRequest); // Retry the original request
       }
     }
-
-    return Promise.reject(error);
+    throw error; // Otherwise, pass the error normally
   }
 );
 
@@ -109,5 +85,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <App />
     </BrowserRouter>
-  </React.StrictMode>,
-)
+  </React.StrictMode>
+);
