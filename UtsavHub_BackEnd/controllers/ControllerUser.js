@@ -415,7 +415,7 @@ async function genOtp(req, resp) {
     const key = `otp:${trimmedEmail}`;
     const data = JSON.stringify({ otp: String(otp), verified: false });
     data.verified = false
-    await redis.set(key, data, "EX", 900); // ttl is 900 means 15 mins
+    await redis.set(key, data, {EX:900}); // ttl is 900 means 15 mins
 
     console.log(`[User/OTP] OTP generated and saved in server memory for: ${trimmedEmail} otp: ${otp}`);
 
@@ -641,7 +641,7 @@ async function verifyOtp(req, resp) {
 
     // KEEPTTL updates the time to set whatever is left on the timer, without it the key would never expire
     record.verified = true;
-    await redis.set(key, JSON.stringify(record), "KEEPTTL");
+    await redis.set(key, JSON.stringify(record), {KEEPTTL:true});
 
     console.log(`[User/OTP] OTP successfully verified for: ${email}`);
 
