@@ -425,6 +425,7 @@ async function genOtp(req, resp) {
 
     let transporter = nodemailer.createTransport({
       service: "gmail",
+      family: 4,
       auth: {
         user: process.env.EMAIL,
         pass: process.env.EMAIL_PASS
