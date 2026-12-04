@@ -18,7 +18,7 @@ let server = express();
 server.set('trust proxy', 1);
 
 // Middlewares
-server.use(cors({ origin: true, credentials: true }));
+server.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:3000", credentials: true }));
 server.use(helmet());
 server.use(cookieParser());
 server.use(fileuploader({

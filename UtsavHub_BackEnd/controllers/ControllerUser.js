@@ -9,6 +9,8 @@ const nodemailer = require("nodemailer")
 const redis = require("../config/redis");
 
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getClientBaseUrl = () => {
   return process.env.CLIENT_URL || 'http://localhost:3000';
 };
@@ -51,7 +53,7 @@ async function doSignup(req, resp) {
     console.log(`[User/Signup] Registration request received for: ${trimmedEmail} (Role: ${utype})`);
 
     const existingUser = await SignupColRef.findOne({
-      emailid: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+      emailid: { $regex: new RegExp(`^${escapeRegex(trimmedEmail)}$`, 'i') }
     });
 
     if (existingUser) {
@@ -231,7 +233,7 @@ async function doLogin(req, resp) {
     console.log(`[User/Login] Login attempt for: ${trimmedEmail}`);
 
     const user = await SignupColRef.findOne({
-      emailid: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+      emailid: { $regex: new RegExp(`^${escapeRegex(trimmedEmail)}$`, 'i') }
     });
 
     if (!user) {
@@ -292,7 +294,7 @@ async function doLogin(req, resp) {
       const citizenDoc = await CitizenColRef.findOne({
         $or: [
           { citizenMail: trimmedEmail },
-          { citizenMail: new RegExp(`^${trimmedEmail}$`, 'i') }
+          { citizenMail: new RegExp(`^${escapeRegex(trimmedEmail)}$`, 'i') }
         ]
       });
       hasProfile = Boolean(citizenDoc);
@@ -341,7 +343,7 @@ async function doResetPassword(req, resp) {
     console.log(`[User/PasswordReset] Password reset submitted for: ${trimmedEmail}`);
 
     const user = await SignupColRef.findOne({
-      emailid: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+      emailid: { $regex: new RegExp(`^${escapeRegex(trimmedEmail)}$`, 'i') }
     });
 
     if (!user) {
@@ -398,7 +400,7 @@ async function genOtp(req, resp) {
 
     // Check if user exists in the database
     const existingUser = await SignupColRef.findOne({
-      emailid: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+      emailid: { $regex: new RegExp(`^${escapeRegex(trimmedEmail)}$`, 'i') }
     });
 
     if (!existingUser) {
