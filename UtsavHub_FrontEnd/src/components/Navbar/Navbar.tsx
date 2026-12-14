@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { 
-  Sparkles, 
   Sun, 
   Moon, 
   LogIn, 
@@ -70,7 +69,30 @@ export const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode, clas
             <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm shrink-0 ${
               isDarkMode ? 'bg-[#5E9E74] text-[#111312]' : 'bg-[#2A6756] text-white'
             }`}>
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-5 h-5 sm:w-6 sm:h-6"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 3.5C12 3.5 14.75 6.4 14.75 8.75C14.75 10.27 13.52 11.5 12 11.5C10.48 11.5 9.25 10.27 9.25 8.75C9.25 6.4 12 3.5 12 3.5Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M5 12.5C5 16.64 8.13 20 12 20C15.87 20 19 16.64 19 12.5H5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M8.5 20H15.5"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
             <div className="min-w-0">
               <span
