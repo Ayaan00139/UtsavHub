@@ -418,7 +418,7 @@ async function genOtp(req, resp) {
     const data = JSON.stringify({ otp: String(otp), verified: false });
     await redis.set(key, data, {EX:900}); // ttl is 900 means 15 mins
 
-    console.log(`[User/OTP] OTP generated and saved in server memory for: ${trimmedEmail} otp: ${otp}`);
+    console.log(`[User/OTP] OTP generated and saved in server memory for: ${trimmedEmail}`);
 
     let transporter = nodemailer.createTransport({
       service: "gmail",

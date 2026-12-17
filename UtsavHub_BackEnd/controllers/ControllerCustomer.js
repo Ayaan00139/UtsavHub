@@ -15,6 +15,8 @@ async function doExtractAadhaar(req, resp) {
   try {
     let myUrl1="nopic.jpg"
     let myUrl2="nopic.jpg"
+    let publicId1 = null;
+    let publicId2 = null;
 
     // Check express-fileupload files
     if (req.files) {
@@ -28,6 +30,7 @@ async function doExtractAadhaar(req, resp) {
         try {
           const picUrlResult1 = await cloudinary.uploader.upload(fullPath1);
           myUrl1 = picUrlResult1.url;
+          publicId1 = picUrlResult1.public_id;
           console.log(`[Customer/OCR] Front card hosted on Cloudinary: ${myUrl1}`);
         } finally {
           try {
@@ -47,6 +50,7 @@ async function doExtractAadhaar(req, resp) {
         try {
           const picUrlResult2 = await cloudinary.uploader.upload(fullPath2);
           myUrl2 = picUrlResult2.url;
+          publicId2 = picUrlResult2.public_id;
           console.log(`[Customer/OCR] Back card hosted on Cloudinary: ${myUrl2}`);
         } finally {
           try {
@@ -59,9 +63,23 @@ async function doExtractAadhaar(req, resp) {
   
     let imageParts = [myUrl1, myUrl2];
 
-    console.log(`[Customer/OCR] Sending image(s) to Gemini AI OCR model...`);
-    const extractedData = await CallAi(imageParts);
-    console.log(`[Customer/OCR] Gemini AI successfully extracted Aadhaar details`);
+    let extractedData;
+    try {
+      console.log(`[Customer/OCR] Sending image(s) to Gemini AI OCR model...`);
+      extractedData = await CallAi(imageParts);
+      console.log(`[Customer/OCR] Gemini AI successfully extracted Aadhaar details`);
+    } finally {
+      for (const publicId of [publicId1, publicId2]) {
+        if (publicId) {
+          try {
+            await cloudinary.uploader.destroy(publicId);
+            console.log(`[Customer/OCR] Deleted Aadhaar image from Cloudinary: ${publicId}`);
+          } catch (cleanupErr) {
+            console.error(`[Customer/OCR] Failed to delete Cloudinary image ${publicId}:`, cleanupErr);
+          }
+        }
+      }
+    }
     return resp.json({
       success: true,
       data: extractedData
